@@ -7,7 +7,7 @@
 ## ✨ Características Principales
 
 - **Motor de IA:** utiliza el modelo `tts_models/es/css10/vits` de Coqui TTS, en español y con selección de locutor por nombre.
-- **Totalmente local:** no requiere instalar `piper` ni `ffmpeg`. La primera vez descarga el modelo de voz; después funciona sin conexión.
+- **Totalmente local:** no requiere `piper`. Con PyTorch 2.9 o posterior, TorchCodec necesita las bibliotecas de FFmpeg. La primera vez descarga el modelo de voz; después funciona sin conexión.
 - **Multiplataforma:** diseñada para funcionar en **Windows, macOS y Linux**.
 - **Interfaz Gráfica:** una UI moderna construida con **CustomTkinter**.
 - **Selección de Voz Dinámica:** elige entre las voces (locutores) disponibles en el modelo.
@@ -23,7 +23,7 @@
 
 ### 1. Requisitos Previos
 
-- **Python 3.9+** instalado en tu sistema.
+- **Python 3.11** es la versión usada en el CI.
 
 ### 2. Configuración del Proyecto
 
@@ -39,11 +39,11 @@
     python3 -m venv .venv
     source .venv/bin/activate  # En Windows: .venv\Scripts\activate
     ```
-    Luego, instala todos los paquetes necesarios con un solo comando:
+    [Instala PyTorch y TorchAudio desde su índice oficial](https://pytorch.org/get-started/locally/) para tu sistema y para CPU o GPU. Con PyTorch 2.9 o posterior, instala también una [versión compatible de TorchCodec y las bibliotecas de FFmpeg](https://github.com/meta-pytorch/torchcodec#installing-torchcodec). En Ubuntu, el CI usa PyTorch/TorchAudio 2.11.0 y TorchCodec 0.12.0, todos para CPU. Luego instala el resto de dependencias del proyecto:
     ```bash
     pip install -r requirements.txt
     ```
-    *Nota: la primera vez que instales `coqui-tts`, se descargarán varias dependencias, incluyendo PyTorch, lo cual puede tardar unos minutos.*
+    *Coqui TTS ya no instala PyTorch automáticamente.*
 
 ---
 

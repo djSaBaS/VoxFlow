@@ -21,18 +21,19 @@ jobs:
     # Define los pasos (steps) que componen el trabajo. Se ejecutan en secuencia.
     steps:
       # Paso 1: Clonar el repositorio.
-      # Utiliza una acción preconstruida (actions/checkout@v3) para descargar el código del repositorio
+      # Utiliza una acción preconstruida (actions/checkout@v5) para descargar el código del repositorio
       # en la máquina virtual del runner.
       - name: Clonar el repositorio
-        uses: actions/checkout@v3
+        uses: actions/checkout@v5
 
       # Paso 2: Configurar el entorno de Python.
-      # Utiliza la acción 'actions/setup-python@v4' para instalar una versión específica de Python.
-      - name: Configurar Python 3.9
-        uses: actions/setup-python@v4
+      # Utiliza la acción 'actions/setup-python@v6' para instalar una versión específica de Python.
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v6
         with:
           # Especificamos la versión de Python que queremos usar.
-          python-version: '3.9'
+          # Python 3.9 ya no existe en ubuntu-latest (Ubuntu 26.04); 3.11 sí está disponible.
+          python-version: '3.11'
 
       # Paso 3: Instalar dependencias del sistema.
       # Antes de instalar las bibliotecas de Python, necesitamos asegurarnos de que las dependencias
@@ -41,8 +42,12 @@ jobs:
         run: |
           # Actualizamos la lista de paquetes de apt.
           sudo apt-get update
-          # Instalamos la biblioteca de desarrollo de PortAudio, necesaria para 'sounddevice'.
-          sudo apt-get install -y portaudio19-dev
+          # PortAudio sirve a sounddevice; FFmpeg proporciona las bibliotecas de TorchCodec.
+          sudo apt-get install -y portaudio19-dev ffmpeg
+
+      # Coqui no instala PyTorch. Usamos el índice oficial de CPU solo para este grupo.
+      - name: Instalar PyTorch para CPU
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.11.0+cpu' 'torchaudio==2.11.0+cpu' 'torchcodec==0.12.0+cpu'
 
       # Paso 4: Instalar las dependencias de Python.
       # Este paso instala todas las bibliotecas listadas en el archivo requirements.txt.
@@ -51,7 +56,12 @@ jobs:
           # Actualizamos pip a su última versión.
           python -m pip install --upgrade pip
           # Instalamos todas las dependencias del proyecto.
-          pip install -r requirements.txt
+          python -m pip install -r requirements.txt
+          python -m pip check
+
+      # Valida las bibliotecas reales, sin descargar el modelo de voz ni usar GPU.
+      - name: Verificar importaciones de Coqui y audio
+        run: python -c "import torch, torchaudio, torchcodec; from TTS.api import TTS; assert torch.version.cuda is None"
 
       # Paso 5: Ejecutar las pruebas con pytest.
       # Este es el paso final de verificación.

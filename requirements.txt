@@ -6,3 +6,5 @@ numpy
 matplotlib
 Pillow
 pytest
+# Coqui TTS 0.28 importa six en el fonemizador (no lo declara).
+six>=1.17,<2
