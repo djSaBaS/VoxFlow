@@ -20,7 +20,7 @@ jobs:
       - name: Install system and Python dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth python3-tk portaudio19-dev ffmpeg espeak-ng
+          sudo apt-get install -y xvfb xauth python3-tk portaudio19-dev ffmpeg espeak-ng pulseaudio
           python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.11.0+cpu' 'torchaudio==2.11.0+cpu' 'torchcodec==0.12.0+cpu'
           python -m pip install -r requirements.txt
           python -m pip check
@@ -29,6 +29,10 @@ jobs:
           MPLBACKEND: Agg
           OMP_NUM_THREADS: '2'
         run: |
+          # Hosted runners have no speakers; supply a real PulseAudio server with a virtual sink.
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=voxflow_test
+          pactl set-default-sink voxflow_test
           mkdir -p evidence
           xvfb-run -a -s '-screen 0 1024x768x24' python -u - <<'PY'
           import sys
