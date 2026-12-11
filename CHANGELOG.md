@@ -5,6 +5,13 @@ Todas las modificaciones notables de este proyecto serán documentadas en este a
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto se adhiere al [Versionamiento Semántico](https://semver.org/spec/v2.0.0.html).
 
+## [Sin publicar]
+
+### Corregido
+
+- El CI usa Python 3.11 y acciones compatibles con Node.js 24. Instala PyTorch, TorchAudio y TorchCodec para CPU antes de probar VoxFlow.
+- La guía explica los requisitos de PyTorch y FFmpeg para instalaciones nuevas.
+
 ## [2.1.0] - 2024-07-29
 
 ### Añadido (`Added`)
