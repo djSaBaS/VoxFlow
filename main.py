@@ -66,17 +66,24 @@ class VoxFlowApp(ctk.CTk):
     def load_engine(self):
         """Carga el motor de IA sin congelar la ventana."""
         try:
-            self.synthesizer = Synthesizer()               # Inicializa Coqui TTS
-            speakers = self.synthesizer.get_speakers()    # Obtiene lista de voces
+            self.synthesizer = Synthesizer()  # Inicializa Coqui TTS
+            # La UI solo se toca desde el hilo principal de Tkinter
+            self.after(0, self._on_engine_loaded)
+        except Exception as e:
+            self.after(0, lambda: self.status_label.configure(text=f"Error al cargar: {e}"))
+
+    def _on_engine_loaded(self):
+        """Actualiza la UI en el hilo principal cuando el motor está listo."""
+        speakers = self.synthesizer.get_speakers()  # Obtiene lista de voces
+        if speakers:
             self.speaker_dropdown.configure(values=speakers)
-            if speakers:
-                self.speaker_dropdown.set(speakers[0])
-            
-            # Actualiza la UI una vez listo
+            self.speaker_dropdown.set(speakers[0])
             self.status_label.configure(text="Motor IA listo para usar")
             self.btn_generate.configure(state="normal")
-        except Exception as e:
-            self.status_label.configure(text=f"Error al cargar: {e}")
+        else:
+            self.status_label.configure(text="Error: No se encontraron voces.")
+            self.speaker_dropdown.configure(values=["Sin voces"])
+            self.speaker_dropdown.set("Sin voces")
 
     def start_synthesis(self):
         """Lanza la síntesis en un hilo nuevo para no bloquear la app."""
@@ -96,16 +103,19 @@ class VoxFlowApp(ctk.CTk):
     def run_process(self, text, voice):
         """Proceso interno de síntesis de audio."""
         try:
-            # Llama a tu función de síntesis en voxflow_core
+            # Llama a la función de síntesis en voxflow_core
             self.audio_data, self.sample_rate = self.synthesizer.synthesize(text, voice)
-            
-            # Habilita los controles al terminar
+            self.after(0, self._on_synthesis_complete)
+        except Exception as e:
+            self.after(0, lambda: self.status_label.configure(text=f"Error: {e}"))
+        finally:
+            self.after(0, lambda: self.btn_generate.configure(state="normal"))
+
+    def _on_synthesis_complete(self):
+        """Actualiza la UI en el hilo principal cuando termina la síntesis."""
+        if self.audio_data is not None:
             self.status_label.configure(text="Audio generado con éxito")
             self.btn_play.configure(state="normal")
-            self.btn_generate.configure(state="normal")
-        except Exception as e:
-            self.status_label.configure(text=f"Error: {e}")
-            self.btn_generate.configure(state="normal")
 
     def play_audio(self):
         """Reproduce el audio almacenado en memoria."""
