@@ -21,18 +21,19 @@ jobs:
     # Define los pasos (steps) que componen el trabajo. Se ejecutan en secuencia.
     steps:
       # Paso 1: Clonar el repositorio.
-      # Utiliza una acción preconstruida (actions/checkout@v3) para descargar el código del repositorio
+      # Utiliza una acción preconstruida (actions/checkout@v5) para descargar el código del repositorio
       # en la máquina virtual del runner.
       - name: Clonar el repositorio
-        uses: actions/checkout@v3
+        uses: actions/checkout@v5
 
       # Paso 2: Configurar el entorno de Python.
-      # Utiliza la acción 'actions/setup-python@v4' para instalar una versión específica de Python.
-      - name: Configurar Python 3.9
-        uses: actions/setup-python@v4
+      # Utiliza la acción 'actions/setup-python@v6' para instalar una versión específica de Python.
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v6
         with:
           # Especificamos la versión de Python que queremos usar.
-          python-version: '3.9'
+          # Python 3.9 ya no existe en ubuntu-latest (Ubuntu 26.04); 3.11 sí está disponible.
+          python-version: '3.11'
 
       # Paso 3: Instalar dependencias del sistema.
       # Antes de instalar las bibliotecas de Python, necesitamos asegurarnos de que las dependencias
