@@ -1,0 +1,104 @@
+name: VoxFlow real voice and GUI (one-off)
+on:
+  push:
+    branches: [test/voxflow-real-voice-gui]
+    paths: [.github/workflows/voice-gui-probe.yml]
+permissions:
+  contents: read
+jobs:
+  gui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 34199476f9ffc66f0210a0d073394336513e7f71
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth python3-tk portaudio19-dev ffmpeg espeak-ng
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.11.0+cpu' 'torchaudio==2.11.0+cpu' 'torchcodec==0.12.0+cpu'
+          python -m pip install -r requirements.txt
+          python -m pip check
+      - name: Open VoxFlow, synthesize Spanish speech, and save
+        env:
+          MPLBACKEND: Agg
+          OMP_NUM_THREADS: '2'
+        run: |
+          mkdir -p evidence
+          xvfb-run -a -s '-screen 0 1024x768x24' python -u - <<'PY'
+          import sys
+          import time
+          from pathlib import Path
+          from unittest.mock import patch
+
+          import numpy as np
+          from PIL import ImageGrab
+          from scipy.io.wavfile import read
+          from main import VoxFlowApp
+
+          app = VoxFlowApp()
+          deadline = time.monotonic() + 330
+          stage = "loading"
+          error = None
+          wav = Path("evidence/voxflow-voz-es.wav").resolve()
+
+          def fail(message):
+              global error
+              error = message
+              app.destroy()
+
+          def callback_error(exc, value, tb):
+              import traceback
+              traceback.print_exception(exc, value, tb)
+              fail(f"Tk callback failed: {value!r}")
+
+          app.report_callback_exception = callback_error
+
+          def poll():
+              global stage
+              status = app.status_label.cget("text")
+              if time.monotonic() > deadline or status.startswith("Error"):
+                  fail(f"{stage}: {status}")
+                  return
+              if stage == "loading" and app.winfo_viewable():
+                  print("WINDOW_VISIBLE", app.title(), flush=True)
+                  stage = "engine"
+              if stage == "engine" and app.btn_generate.cget("state") == "normal":
+                  app.text_input.insert("1.0", "Hola. Esta es una prueba de voz en español generada con VoxFlow.")
+                  app.btn_generate.invoke()
+                  stage = "speech"
+              if stage == "speech" and app.waveform_image is not None:
+                  assert app.btn_save.cget("state") == "normal"
+                  app.update_idletasks()
+                  ImageGrab.grab().save("evidence/voxflow-ventana.png")
+                  # Bypass only the system filename picker, not the application save handler.
+                  with patch("main.filedialog.asksaveasfilename", return_value=str(wav)):
+                      app.btn_save.invoke()
+                  rate, audio = read(wav)
+                  duration = len(audio) / rate
+                  peak = float(np.max(np.abs(audio)))
+                  assert rate > 0 and 1 < duration < 60
+                  assert np.isfinite(audio).all() and peak > 0.001
+                  print(f"WAV_OK duration={duration:.2f}s rate={rate}Hz peak={peak:.4f}", flush=True)
+                  stage = "done"
+                  app.destroy()
+                  return
+              app.after(200, poll)
+
+          app.after(200, poll)
+          app.mainloop()
+          if error or stage != "done":
+              sys.exit(error or f"Incomplete stage: {stage}")
+          PY
+      - name: Save window and generated audio
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: voxflow-voz-y-ventana
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 7
