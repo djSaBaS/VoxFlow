@@ -1,6 +1,7 @@
-flet>=0.22.0
+customtkinter
 coqui-tts
 sounddevice
 scipy
+numpy
 matplotlib
 pytest

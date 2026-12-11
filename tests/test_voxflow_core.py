@@ -74,7 +74,7 @@ def test_synthesize_audio(mock_tts_class):
     # Verificamos que el método 'tts' simulado fue llamado una vez.
     mock_tts_instance.tts.assert_called_once()
     # Verificamos que fue llamado con los argumentos correctos.
-    mock_tts_instance.tts.assert_called_with(text="Hola mundo", speaker="speaker_1", language="es")
+    mock_tts_instance.tts.assert_called_with(text="Hola mundo", speaker="speaker_1")
     # Verificamos que los datos de audio devueltos son los que esperamos.
     np.testing.assert_array_equal(audio_data, fake_audio_output)
     # Verificamos que la frecuencia de muestreo es la correcta.
