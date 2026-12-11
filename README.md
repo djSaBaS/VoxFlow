@@ -12,9 +12,10 @@
 - **Interfaz Gráfica:** una UI moderna construida con **CustomTkinter**.
 - **Selección de Voz Dinámica:** elige entre las voces (locutores) disponibles en el modelo.
 - **Reproducción Instantánea:** escucha el audio con los botones **Reproducir / Detener** sin necesidad de guardarlo primero.
+- **Visualizador de Onda:** muestra la forma de onda del audio generado.
+- **Guardado Personalizado:** guarda el resultado como un archivo **`.wav`** con el nombre que elijas (botón "Guardar Audio").
+- **Gestión de Configuración:** **Guarda y Carga** el texto y la voz seleccionada en formato `.json` (botones "Guardar Config" / "Cargar Config").
 - **Privacidad Total:** el procesamiento se realiza 100% en tu dispositivo.
-
-> El núcleo (`voxflow_core.py`) ya incluye `save_to_wav()` para guardar audio en `.wav`, pero la interfaz actual todavía no expone un botón para ello.
 
 ---
 
@@ -59,13 +60,15 @@ En la ventana principal podrás:
 2. **Escribir o pegar texto** en el área designada.
 3. **Seleccionar una voz** en el menú desplegable.
 4. Pulsar **"Generar Audio"**.
-5. Usar los botones **Reproducir / Detener** para escuchar el resultado.
+5. Usar los botones **Reproducir / Detener** para escuchar el resultado. La forma de onda aparecerá en el visor.
+6. Pulsar **"Guardar Audio"** para guardar el archivo `.wav`.
+7. Utilizar **"Cargar Config" / "Guardar Config"** para guardar o recuperar el texto y la voz seleccionada.
 
 ---
 
 ## 📂 Estructura del Proyecto
 
-- `main.py`: contiene todo el código de la interfaz de usuario con CustomTkinter. Gestiona los eventos, la disposición de los controles y la interacción con el usuario.
+- `main.py`: contiene todo el código de la interfaz de usuario con CustomTkinter. Gestiona los eventos, la disposición de los controles, el visualizador de onda, el guardado de audio y la configuración, con las actualizaciones de UI canalizadas al hilo principal.
 - `voxflow_core.py`: el cerebro del proyecto. La clase `Synthesizer` inicializa Coqui TTS, gestiona la carga del modelo, la síntesis de voz y el guardado de archivos.
 - `requirements.txt`: lista todas las dependencias de Python.
 - `CHANGELOG.md`: historial de cambios y versiones del proyecto.
