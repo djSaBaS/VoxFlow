@@ -314,6 +314,8 @@ class VoxFlowApp(ctk.CTk):
                     config = json.load(f)
                 if not isinstance(config, dict):
                     raise ValueError("la configuración no es un objeto JSON")
+                if not isinstance(config.get("text", ""), str):
+                    raise ValueError("el campo 'text' de la configuración debe ser texto")
             except (OSError, ValueError) as e:
                 self.status_label.configure(text=f"Error al cargar la configuración: {e}")
                 return
